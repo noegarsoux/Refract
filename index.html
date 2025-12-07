@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refract - Effet de Fragmentation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: #111111;
+            border-right: 1px solid #1f1f1f;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #1f1f1f;
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-subtitle {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: 16px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4a9eff;
+            background: #1f1f1f;
+        }
+
+        input[type="color"] {
+            width: 100%;
+            height: 40px;
+            padding: 4px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="color"]:focus {
+            outline: none;
+            border-color: #4a9eff;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: #1a1a1a;
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            background: #4a9eff;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #5aaeff;
+            transform: scale(1.1);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            background: #4a9eff;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #5aaeff;
+            transform: scale(1.1);
+        }
+
+        .range-value {
+            min-width: 45px;
+            text-align: right;
+            font-size: 12px;
+            color: #aaa;
+            font-weight: 500;
+            font-variant-numeric: tabular-nums;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #4a9eff;
+            background: #1f1f1f;
+        }
+
+        select option {
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #1f1f1f;
+        }
+
+        button {
+            padding: 12px 16px;
+            background: #1a1a1a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #e0e0e0;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        button:hover {
+            background: #222222;
+            border-color: #3a3a3a;
+            color: #ffffff;
+        }
+
+        button.primary {
+            background: #4a9eff;
+            border-color: #4a9eff;
+            color: #ffffff;
+        }
+
+        button.primary:hover {
+            background: #5aaeff;
+            border-color: #5aaeff;
+        }
+
+        /* Main content area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a0a;
+            padding: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1a1a1a;
+        }
+
+        /* Scrollbar styling */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #2a2a2a;
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: #3a3a3a;
+        }
+
+        /* Section divider */
+        .section-divider {
+            height: 1px;
+            background: #1f1f1f;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">Refract</div>
+                <div class="sidebar-subtitle">Effet de Fragmentation</div>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="control-group">
+                    <label class="control-label" for="modeSelect">Mode</label>
+                    <select id="modeSelect">
+                        <option value="text">Texte</option>
+                        <option value="svg">SVG</option>
+                    </select>
+                </div>
+
+                <div id="textControls">
+                    <div class="control-group">
+                        <label class="control-label" for="textInput">Texte</label>
+                        <input type="text" id="textInput" value="3" placeholder="Entrez votre texte">
+                    </div>
+                </div>
+
+                <div id="svgControls" style="display:none;">
+                    <div class="control-group">
+                        <label class="control-label" for="svgInput">Fichier SVG</label>
+                        <input type="file" id="svgInput" accept=".svg">
+                    </div>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <div class="control-group">
+                    <label class="control-label" id="sizeLabel" for="fontSize">Taille / Scale</label>
+                    <div class="slider-container">
+                        <input type="range" id="fontSize" min="50" max="3000" value="200">
+                        <span class="range-value" id="fontSizeValue">200</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label" for="numBands">Nombre de bandes</label>
+                    <div class="slider-container">
+                        <input type="range" id="numBands" min="5" max="100" value="20">
+                        <span class="range-value" id="numBandsValue">20</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label" for="offset">Décalage vertical</label>
+                    <div class="slider-container">
+                        <input type="range" id="offset" min="0" max="200" value="100">
+                        <span class="range-value" id="offsetValue">100</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="squeeze">Compression</label>
+                    <div class="slider-container">
+                        <input type="range" id="squeeze" min="0" max="100" value="0">
+                        <span class="range-value" id="squeezeValue">0</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="angle">Inclinaison</label>
+                    <div class="slider-container">
+                        <input type="range" id="angle" min="-45" max="45" value="0">
+                        <span class="range-value" id="angleValue">0</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="posX">Position X</label>
+                    <div class="slider-container">
+                        <input type="range" id="posX" min="-400" max="400" value="0">
+                        <span class="range-value" id="posXValue">0</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="posY">Position Y</label>
+                    <div class="slider-container">
+                        <input type="range" id="posY" min="-300" max="300" value="0">
+                        <span class="range-value" id="posYValue">0</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                     <label class="control-label" style="display:flex; align-items:center; gap:8px; cursor:pointer">
+                        <input type="checkbox" id="animationMode"> Animation
+                    </label>
+                </div>
+
+                <div class="control-group" id="speedGroup" style="display:none;">
+                    <label class="control-label" for="animSpeed">Vitesse Animation</label>
+                    <div class="slider-container">
+                        <input type="range" id="animSpeed" min="0" max="100" value="10">
+                        <span class="range-value" id="animSpeedValue">10</span>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label class="control-label" for="interpolation">Intensité interpolation</label>
+                    <div class="slider-container">
+                        <input type="range" id="interpolation" min="0" max="100" value="50">
+                        <span class="range-value" id="interpolationValue">50</span>
+                    </div>
+                </div>
+                
+                <div class="section-divider"></div>
+                
+                <div class="control-group">
+                    <label class="control-label" for="textColor">Couleur texte</label>
+                    <input type="color" id="textColor" value="#000000">
+                </div>
+
+                <div class="control-group">
+                    <label class="control-label" for="backgroundColor">Couleur fond</label>
+                    <input type="color" id="backgroundColor" value="#ffffff">
+                </div>
+                
+                <div class="button-group">
+                    <button class="primary" onclick="window.refractApp.regenerate()">Régénérer</button>
+                    <button onclick="window.refractApp.download()">Télécharger</button>
+                    <button onclick="window.refractApp.downloadHD()">Télécharger HD (4k)</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main content -->
+        <div class="main-content">
+            <div id="canvas-container"></div>
+        </div>
+    </div>
+    
+    <script src="sketch.js"></script>
+</body>
+</html>
+
